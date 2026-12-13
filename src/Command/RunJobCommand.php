@@ -94,7 +94,6 @@ class RunJobCommand extends LoggingCommand
         $content = $engine->render(
             'default/rsnapshotconfig.txt.twig',
             $this->configService->getTemplateParameters($job, $tmpDir, $logDir)
-         );
         );
         $confFileName = sprintf("%s/rsnapshot.%s_%s.cfg", $tmpDir, $idClient, $idJob);
         
