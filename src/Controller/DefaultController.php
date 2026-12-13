@@ -32,6 +32,7 @@ use App\Lib\Globals;
 use App\Service\ClientService;
 use App\Service\JobService;
 use App\Service\LoggerService;
+use App\Service\RsnapshotConfigService;
 use App\Service\RouterService;
 use App\Service\TranslatorService;
 use Knp\Component\Pager\PaginatorInterface;
@@ -741,7 +742,7 @@ class DefaultController extends AbstractController
     /**
      * @Route("/client/{idClient}/job/{idJob}/config", requirements={"idClient" = "\d+", "idJob" = "\d+"}, name="showJobConfig", methods={"GET"})
      */
-    public function showJobConfigAction(Request $request, $idClient, $idJob)
+    public function showJobConfigAction(Request $request, RsnapshotConfigService $configService, $idClient, $idJob)
     {
         $t = $this->translator;        
         $repository = $this->getDoctrine()->getRepository('App:Job');
@@ -756,34 +757,7 @@ class DefaultController extends AbstractController
                 . $idClient . " " . $idJob
             );
         }
-        $backupDir = $job->getBackupLocation()->getEffectiveDir();
-        $client = $job->getClient();
-        $logDir = $this->kernel->getLogDir();
-        $tmpDir = $this->tmp_dir;
-        $sshArgs = $client->getSshArgs();
-        $rsyncShortArgs = $client->getRsyncShortArgs();
-        $rsyncLongArgs = $client->getRsyncLongArgs();
-        $url = $job->getUrl();
         $idJob = $job->getId();
-        $policy = $job->getPolicy();
-        $retains = $policy->getRetains();
-        $includes = array();
-        $include = $job->getInclude();
-        if ($include) {
-            $includes = explode("\n", $include);
-            foreach ($includes as &$theInclude) {
-                $theInclude = str_replace('\ ', '?', trim($theInclude));
-            }
-        }
-        $excludes = array();
-        $exclude = $job->getExclude();
-        if ($exclude) {
-            $excludes = explode("\n", $exclude);
-            foreach ($excludes as &$theExclude) {
-                $theExclude = str_replace('\ ', '?', trim($theExclude));
-            }
-        }
-        $syncFirst = $policy->getSyncFirst();
         $response = new Response();
         $response->headers->set('Content-Type', 'text/plain');
         $this->logger->info(
@@ -791,35 +765,13 @@ class DefaultController extends AbstractController
             array('%clientid%' => $idClient,'%jobid%' => $idJob),
             array('link' => $this->router->generateJobRoute($idJob, $idClient))
         );
-        $preCommand = '';
-        $postCommand = '';
-        foreach ($job->getPreScripts() as $script) {
-            $preCommand = $preCommand . "\n" . sprintf('/usr/bin/env ELKARBACKUP_LEVEL="JOB" ELKARBACKUP_EVENT="PRE" ELKARBACKUP_URL="%s" ELKARBACKUP_ID="%s" ELKARBACKUP_PATH="%s" ELKARBACKUP_STATUS="%s" sudo "%s" 2>&1', $url, $idJob, $job->getSnapshotRoot(), 0, $script->getScriptPath());
-        }
-        foreach ($job->getPostScripts() as $script) {
-            $postCommand = $postCommand . "\n" . sprintf('/usr/bin/env ELKARBACKUP_LEVEL="JOB" ELKARBACKUP_EVENT="POST" ELKARBACKUP_URL="%s" ELKARBACKUP_ID="%s" ELKARBACKUP_PATH="%s" ELKARBACKUP_STATUS="%s" sudo "%s" 2>&1', $url, $idJob, $job->getSnapshotRoot(), 0, $script->getScriptPath());
-        }
-        
+
         return $this->render(
             'default/rsnapshotconfig.txt.twig',
-            array(
-                'cmdPreExec' => $preCommand,
-                'cmdPostExec' => $postCommand,
-                'excludes' => $excludes,
-                'idClient' => sprintf('%04d', $idClient),
-                'idJob' => sprintf('%04d', $idJob),
-                'includes' => $includes,
-                'backupDir' => $backupDir,
-                'retains' => $retains,
-                'tmp' => $tmpDir,
-                'snapshotRoot' => $job->getSnapshotRoot(),
-                'syncFirst' => $syncFirst,
-                'url' => $url,
-                'useLocalPermissions' => $job->getUseLocalPermissions(),
-                'sshArgs' => $sshArgs,
-                'rsyncShortArgs' => $rsyncShortArgs,
-                'rsyncLongArgs' => $rsyncLongArgs,
-                'logDir' => $logDir
+            $configService->getTemplateParameters(
+                $job,
+                $this->getParameter('tmp_dir'),
+                $this->kernel->getLogDir()
             ),
             $response
         );

@@ -4,12 +4,25 @@ namespace App\Command;
 use Assetic\Exception\Exception;
 use App\Entity\Job;
 use App\Lib\LoggingCommand;
+use App\Service\RsnapshotConfigService;
+use Symfony\Bridge\Monolog\Logger;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 
 class RunJobCommand extends LoggingCommand
 {
+    private $configService;
+
+    public function __construct(
+        Logger $logger,
+        ContainerInterface $container,
+        RsnapshotConfigService $configService
+    ) {
+        $this->configService = $configService;
+        parent::__construct($logger, $container);
+    }
     
     protected function configure()
     {
@@ -69,56 +82,18 @@ class RunJobCommand extends LoggingCommand
     {
         $container = $this->getContainer();
         
-        $backupDir  = $job->getBackupLocation()->getEffectiveDir();
         $rsnapshot  = $container->getParameter('rsnapshot');
         $logDir     = $container->get('kernel')->getLogDir();
         $tmpDir     = $container->getParameter('tmp_dir');
         $engine     = $container->get('twig');
         $idClient   = $job->getClient()->getId();
-        $client     = $job->getClient();
         $idJob      = $job->getId();
-        $url        = $job->getUrl();
-        $retains    = $job->getPolicy()->getRetains();
-        $includes   = array();
-        $include    = $job->getInclude();
         $duEnabled  = filter_var($container->getParameter('diskUsage_enabled'), FILTER_VALIDATE_BOOLEAN);
-        if ($include) {
-            $includes = explode("\n", $include);
-            foreach($includes as &$theInclude) {
-                $theInclude = str_replace('\ ', '?', trim($theInclude));
-            }
-        }
-        $excludes = array();
-        $exclude = $job->getExclude();
-        if ($exclude) {
-            $excludes = explode("\n", $exclude);
-            foreach($excludes as &$theExclude) {
-                $theExclude = str_replace('\ ', '?', trim($theExclude));
-            }
-        }
-        $syncFirst = (int)$job->getPolicy()->getSyncFirst();
         $context = array('link' => $this->generateJobRoute($idJob, $idClient));
         
         $content = $engine->render(
             'default/rsnapshotconfig.txt.twig',
-            array('cmdPreExec'          => '',
-                'cmdPostExec'         => '',
-                'excludes'            => $excludes,
-                'idClient'            => sprintf('%04d', $idClient),
-                'idJob'               => sprintf('%04d', $idJob),
-                'includes'            => $includes,
-                'backupDir'           => $backupDir,
-                'retains'             => $retains,
-                'tmp'                 => $tmpDir,
-                'snapshotRoot'        => $job->getSnapshotRoot(),
-                'syncFirst'           => $syncFirst,
-                'url'                 => $url,
-                'useLocalPermissions' => $job->getUseLocalPermissions(),
-                'sshArgs'             => $client->getSshArgs(),
-                'rsyncShortArgs'      => $client->getRsyncShortArgs(),
-                'rsyncLongArgs'       => $client->getRsyncLongArgs(),
-                'logDir'              => $logDir
-            )
+            $this->configService->getTemplateParameters($job, $tmpDir, $logDir)
         );
         $confFileName = sprintf("%s/rsnapshot.%s_%s.cfg", $tmpDir, $idClient, $idJob);
         
