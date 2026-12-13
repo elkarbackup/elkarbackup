@@ -1,6 +1,9 @@
 name: Build and publish Debian package
 on:
+  workflow_dispatch:
   push:
+    branches:
+      - master
     tags:
       - "v*"
 
