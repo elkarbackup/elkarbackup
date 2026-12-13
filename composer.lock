@@ -6809,16 +6809,16 @@
         },
         {
             "name": "symfony/serializer",
-            "version": "v5.4.54",
+            "version": "v5.4.56",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/serializer.git",
-                "reference": "347bf627ecd3dcda39efce1f696edb7a395801c9"
+                "reference": "ffaeb561f97bb0045f1f9720a5224607816a75ee"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/serializer/zipball/347bf627ecd3dcda39efce1f696edb7a395801c9",
-                "reference": "347bf627ecd3dcda39efce1f696edb7a395801c9",
+                "url": "https://api.github.com/repos/symfony/serializer/zipball/ffaeb561f97bb0045f1f9720a5224607816a75ee",
+                "reference": "ffaeb561f97bb0045f1f9720a5224607816a75ee",
                 "shasum": ""
             },
             "require": {
@@ -6848,7 +6848,7 @@
                 "symfony/form": "^4.4|^5.0|^6.0",
                 "symfony/http-foundation": "^4.4|^5.0|^6.0",
                 "symfony/http-kernel": "^4.4|^5.0|^6.0",
-                "symfony/mime": "^4.4|^5.0|^6.0",
+                "symfony/mime": "^5.2|^6.0",
                 "symfony/property-access": "^5.4.26|^6.3",
                 "symfony/property-info": "^5.4.24|^6.2.11,<6.4.43",
                 "symfony/uid": "^5.3|^6.0",
@@ -6892,7 +6892,7 @@
             "description": "Handles serializing and deserializing data structures, including object graphs, into array structures or other formats like XML and JSON.",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/serializer/tree/v5.4.54"
+                "source": "https://github.com/symfony/serializer/tree/v5.4.56"
             },
             "funding": [
                 {
@@ -6912,7 +6912,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-09-27T11:26:35+00:00"
+            "time": "2026-11-04T07:38:25+00:00"
         },
         {
             "name": "symfony/service-contracts",
