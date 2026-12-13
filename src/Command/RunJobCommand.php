@@ -5,12 +5,24 @@ use Assetic\Exception\Exception;
 use App\Entity\Job;
 use App\Lib\LoggingCommand;
 use App\Service\RsnapshotConfigService;
+use Symfony\Bridge\Monolog\Logger;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 
 class RunJobCommand extends LoggingCommand
 {
+    private $configService;
+
+    public function __construct(
+        Logger $logger,
+        ContainerInterface $container,
+        RsnapshotConfigService $configService
+    ) {
+        $this->configService = $configService;
+        parent::__construct($logger, $container);
+    }
     
     protected function configure()
     {
@@ -81,7 +93,8 @@ class RunJobCommand extends LoggingCommand
         
         $content = $engine->render(
             'default/rsnapshotconfig.txt.twig',
-            $container->get(RsnapshotConfigService::class)->getTemplateParameters($job, $tmpDir, $logDir)
+            $this->configService->getTemplateParameters($job, $tmpDir, $logDir)
+         );
         );
         $confFileName = sprintf("%s/rsnapshot.%s_%s.cfg", $tmpDir, $idClient, $idJob);
         
