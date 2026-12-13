@@ -16,6 +16,17 @@ jobs:
     steps:
       - name: Checkout source
         uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Ensure tagged commit is on master
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          git fetch --no-tags origin master
+          if ! git merge-base --is-ancestor HEAD origin/master; then
+            echo "::error::Tag ${GITHUB_REF_NAME} points to $(git rev-parse HEAD), which is not on master. Images can only be published from master."
+            exit 1
+          fi
 
       - name: GHCR metadata (master)
         if: github.ref == 'refs/heads/master'

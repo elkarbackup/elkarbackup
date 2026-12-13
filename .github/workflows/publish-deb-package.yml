@@ -11,6 +11,16 @@ jobs:
     steps:
       - name: Check out code
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Ensure tagged commit is on master
+        run: |
+          git fetch --no-tags origin master
+          if ! git merge-base --is-ancestor HEAD origin/master; then
+            echo "::error::Tag ${GITHUB_REF_NAME} points to $(git rev-parse HEAD), which is not on master. Releases can only be published from master."
+            exit 1
+          fi
 
       - name: Build Debian package
         run: ./docker/debpkg/run.sh
