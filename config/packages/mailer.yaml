@@ -1,0 +1,5 @@
+# The mailer is wired in services.yaml from the mailer_* parameters
+# (App\Mailer\TransportFactory), not from a MAILER_DSN.
+framework:
+    mailer:
+        enabled: false

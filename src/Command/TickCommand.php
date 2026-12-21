@@ -22,6 +22,9 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Lock\Store\FlockStore;
 use Symfony\Component\Lock\LockFactory;
+use Symfony\Component\Mailer\MailerInterface;
+use Symfony\Component\Mime\Address;
+use Symfony\Component\Mime\Email;
 use DateInterval;
 use DateTime;
 use Exception;
@@ -863,18 +866,22 @@ EOF;
                 }
             }
 
-            $message = (new \Swift_Message(($translator->trans('Log for backup from job %joburl%', array('%joburl%' => $job->getUrl()), 'BinovoElkarBackup'))))
-                ->setFrom(array($fromEmail => 'ElkarBackup'))
-                ->setTo($recipients)
-                ->setBody($engine->render('default/logreport.html.twig',
-                                          array('base'     => gethostname(),
-                                                'job'      => $job,
-                                                'messages' => $filteredMessages)),
-                          'text/html');
+            // Built inside the try: an invalid address throws already here, and the mail is
+            // sent synchronously, so neither may abort the tick.
             try {
-                $container->get('mailer')->send($message);
+                $message = (new Email())
+                    ->subject($translator->trans('Log for backup from job %joburl%', array('%joburl%' => $job->getUrl()), 'BinovoElkarBackup'))
+                    ->from(new Address($fromEmail, 'ElkarBackup'))
+                    ->to(...array_unique(array_filter($recipients)))
+                    ->html($engine->render('default/logreport.html.twig',
+                                           array('base'     => gethostname(),
+                                                 'job'      => $job,
+                                                 'messages' => $filteredMessages)));
+                $container->get(MailerInterface::class)->send($message);
             } catch (Exception $e) {
-                $this->err('Command was unable to send the notification message: %exception%', array('%exception%' => $e->getMessage()));
+                $this->err('Command was unable to send the notification message: %exception%',
+                           array('%exception%' => $e->getMessage()),
+                           array('link' => $this->generateJobRoute($idJob, $idClient)));
             }
         }
     }

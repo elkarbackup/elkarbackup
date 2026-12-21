@@ -122,6 +122,15 @@ then
     echo                    >> /etc/elkarbackup/parameters.yaml
     echo "    post_on_pre_fail: true" >> /etc/elkarbackup/parameters.yaml
 fi
+for param in mailer_port mailer_encryption mailer_authmode
+do
+    if test "x`grep $param /etc/elkarbackup/parameters.yaml`" = x
+    then
+        echo "    Add $param"
+        echo                    >> /etc/elkarbackup/parameters.yaml
+        echo "    $param:"      >> /etc/elkarbackup/parameters.yaml
+    fi
+done
 
 echo Delete cache content
 rm -fR /var/cache/elkarbackup/*
