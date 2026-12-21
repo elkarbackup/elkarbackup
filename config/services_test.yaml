@@ -4,6 +4,9 @@ services:
         autowire: true      # Automatically injects dependencies in your services.
         autoconfigure: true # Automatically registers your services as commands, event subscribers, etc.
         
+    Symfony\Component\Mailer\Transport\TransportInterface:
+        class: Symfony\Component\Mailer\Transport\NullTransport
+
     App\Api\ScriptFileFaker:
         public: true
         arguments:

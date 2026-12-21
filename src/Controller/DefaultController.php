@@ -1864,6 +1864,35 @@ EOF;
                 'attr' => array('class' => 'form-control'),
                 'label' => $t->trans('Mailer host', array(), 'BinovoElkarBackup')
             ),
+            'mailer_port' => array(
+                'entry_type' => IntegerType::class,
+                'required' => false,
+                'attr' => array('class' => 'form-control'),
+                'label' => $t->trans('Mailer port', array(), 'BinovoElkarBackup')
+            ),
+            'mailer_encryption' => array(
+                'entry_type' => ChoiceType::class,
+                'required' => false,
+                'attr' => array('class' => 'form-control'),
+                'placeholder' => $t->trans('None', array(), 'BinovoElkarBackup'),
+                'choices' => array(
+                    'SSL' => 'ssl',
+                    'STARTTLS' => 'tls'
+                ),
+                'label' => $t->trans('Mailer encryption', array(), 'BinovoElkarBackup')
+            ),
+            'mailer_authmode' => array(
+                'entry_type' => ChoiceType::class,
+                'required' => false,
+                'attr' => array('class' => 'form-control'),
+                'placeholder' => $t->trans('Automatic', array(), 'BinovoElkarBackup'),
+                'choices' => array(
+                    'plain' => 'plain',
+                    'login' => 'login',
+                    'cram-md5' => 'cram-md5'
+                ),
+                'label' => $t->trans('Mailer authentication mode', array(), 'BinovoElkarBackup')
+            ),
             'mailer_user' => array(
                 'entry_type' => TextType::class,
                 'required' => false,

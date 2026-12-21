@@ -122,13 +122,21 @@ The following environment variables are also honored for configuring your ElkarB
 
 ### Mailer configuration
 
-| name                       | default value | description  |
-| -------------------------- | ------------- | ------------ |
-| SYMFONY__MAILER__TRANSPORT | smtp          | transport    |
-| SYMFONY__MAILER__HOST      | localhost     | host         |
-| SYMFONY__MAILER__USER      | null          | user         |
-| SYMFONY__MAILER__PASSWORD  | null          | password     |
-| SYMFONY__MAILER__FROM      | null          | from address |
+| name                        | default value | description                                                  |
+| --------------------------- | ------------- | ------------------------------------------------------------ |
+| SYMFONY__MAILER__TRANSPORT  | smtp          | `smtp`, `gmail`, `sendmail` or `mail` (PHP's sendmail_path)  |
+| SYMFONY__MAILER__HOST       | localhost     | host                                                         |
+| SYMFONY__MAILER__PORT       | (empty)       | port; empty means 465 for `ssl`, otherwise 25                |
+| SYMFONY__MAILER__ENCRYPTION | (empty)       | `ssl` (implicit TLS), `tls` (STARTTLS) or empty, see below   |
+| SYMFONY__MAILER__AUTHMODE   | (empty)       | `plain`, `login`, `cram-md5` or empty for automatic          |
+| SYMFONY__MAILER__USER       | null          | user; `null` or empty means no authentication                |
+| SYMFONY__MAILER__PASSWORD   | null          | password                                                     |
+| SYMFONY__MAILER__FROM       | null          | from address                                                 |
+
+With `smtp`, STARTTLS is used whenever the server offers it, also when the
+encryption is empty; `tls` cannot force it, so a server that does not offer
+STARTTLS receives the mail unencrypted. Use `ssl` where the server supports
+implicit TLS (usually port 465).
 
 ### Elkarbackup configuration
 
